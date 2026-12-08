@@ -1,7 +1,7 @@
 local catppuccin = require('catppuccin')
 
 catppuccin.setup({
-    flavor = "mocha",
+    flavour = "mocha",
     transparent_background = true,
     float = {
         transparent = true, -- enable transparent floating windows

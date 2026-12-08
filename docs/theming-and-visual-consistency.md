@@ -56,8 +56,8 @@ Historically in GTK3, themes injected CSS that monkey-patched widget selectors. 
 
 To ensure GTK4/libadwaita apps conform to Catppuccin Mocha:
 1. Standard GTK3 applications read `~/.config/gtk-3.0/settings.ini`.
-2. Libadwaita apps read custom stylesheet overrides from `~/.config/gtk-4.0/gtk.css`.
-3. Use **`nwg-look`** (a lightweight GUI tool for Wayland) to apply the theme and export libadwaita CSS overrides automatically.
+2. Libadwaita apps read custom stylesheet overrides from `~/.config/gtk-4.0/gtk.css` (symlinked from `~/.themes/catppuccin-mocha-pink-standard+default/gtk-4.0/gtk.css`).
+3. Use **`nwg-look`** (a lightweight GUI tool for Wayland) to apply the theme and export GTK settings.
 
 ---
 
@@ -127,7 +127,8 @@ To ensure the cursor never mutates, all 5 runtimes are aligned to size `24`:
    ```
 3. **XWayland Daemon ([`dot-config/xsettingsd/xsettingsd.conf`](../dot-config/xsettingsd/xsettingsd.conf)):**
    ```ini
-   Gtk/CursorThemeName "default"
+   Gtk/CursorThemeName "Adwaita"
+   Gtk/CursorThemeSize 24
    ```
 4. **X11 Resources ([`dot-Xresources`](../dot-Xresources)):**
    ```ini

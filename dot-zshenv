@@ -1,1 +1,3 @@
-source ~/.zshrc
+# Non-interactive environment variables for all Zsh invocations
+export EDITOR="nvim"
+export MPD_HOST="127.0.0.1"

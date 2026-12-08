@@ -1,3 +1,6 @@
+Xcursor.theme: Adwaita
+Xcursor.size: 24
+
 *background: #1e1e2e
 *foreground: #cdd6f4
 *cursorColor: #f5e0dc

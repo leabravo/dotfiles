@@ -45,6 +45,20 @@ config.window_content_alignment = {
   vertical = 'Center',
 }
 
+config.colors = {
+    tab_bar = {
+        background = bg,
+        active_tab = {
+            bg_color = bg,
+            fg_color = at,
+        },
+        inactive_tab = {
+            bg_color = bg,
+            fg_color = "#808080",
+        },
+    },
+}
+
 if is_windows then
     config.default_domain = "WSL:archlinux"
     config.integrated_title_buttons = { "Hide", "Maximize", "Close" }
@@ -62,41 +76,15 @@ if is_windows then
         border_top_height = 0,
     }
 
-    config.colors = {
-        tab_bar = {
-            background = bg,
-			 -- Esto quita el gris feo al pasar el ratón
-            inactive_tab_hover = {
-                bg_color = "rgba(255, 255, 255, 0)",
-                fg_color = "#ffffff",
-                italic = true,
-            },
-            active_tab = {
-                bg_color = bg,
-                fg_color = at,
-            },
-            inactive_tab = {
-                bg_color = bg,
-                fg_color = "#808080",
-            }
-        },
+    -- Esto quita el gris feo al pasar el ratón
+    config.colors.tab_bar.inactive_tab_hover = {
+        bg_color = "rgba(255, 255, 255, 0)",
+        fg_color = "#ffffff",
+        italic = true,
     }
 else
     config.integrated_title_buttons = {}
     config.use_fancy_tab_bar = false
-    config.colors = {
-        tab_bar = {
-            background = bg,
-            active_tab = {
-                bg_color = bg,
-                fg_color = at,
-            },
-            inactive_tab = {
-                bg_color = bg,
-                fg_color = "#808080",
-            }
-        },
-    }
 end
 
 config.background = {
@@ -112,7 +100,7 @@ config.background = {
         },
         width = "100%",
         height = "100%",
-        opacity = 0.95,
+        opacity = 0.90,
     },
 }
 

@@ -245,10 +245,13 @@ To achieve full Catppuccin Mocha consistency across GTK, Qt, and XWayland:
 ### Step 7.1: Download Themes & Icons
 ```bash
 # Catppuccin GTK Theme (Unpack into ~/.themes)
-mkdir -p ~/.themes
+mkdir -p ~/.themes ~/.config/gtk-4.0
 curl -LO "https://github.com/catppuccin/gtk/releases/download/v1.0.3/catppuccin-mocha-pink-standard+default.zip"
 unzip catppuccin-mocha-pink-standard+default.zip -d ~/.themes/
 rm catppuccin-mocha-pink-standard+default.zip
+
+# Link GTK4/libadwaita stylesheet overrides
+ln -sf ~/.themes/catppuccin-mocha-pink-standard+default/gtk-4.0/gtk.css ~/.config/gtk-4.0/gtk.css
 ```
 
 > [!NOTE]
@@ -289,6 +292,7 @@ Detailed instructions are in the [openSUSE System Guide](docs/opensuse-system-gu
 | **App Launcher** | [`dot-config/fuzzel/fuzzel.ini`](dot-config/fuzzel/fuzzel.ini) | Fast Wayland application launcher styled with Catppuccin Mocha Pink |
 | **Notifications** | [`dot-config/mako/config`](dot-config/mako/config) | Lightweight Wayland notification daemon with Catppuccin borders |
 | **Wallpaper** | [`dot-config/hypr/hyprpaper.conf`](dot-config/hypr/hyprpaper.conf) | Hyprpaper wallpaper daemon configuration |
+| **Lock & Idle** | [`dot-config/hypr/hyprlock.conf`](dot-config/hypr/hyprlock.conf), [`dot-config/hypr/hypridle.conf`](dot-config/hypr/hypridle.conf) | Catppuccin Mocha Pink lockscreen and 15-minute auto-lock daemon |
 | **Qt Theming** | [`dot-config/qt6ct/`](dot-config/qt6ct), [`dot-config/Kvantum/`](dot-config/Kvantum) | Qt6ct configuration & Catppuccin Mocha Pink Kvantum theme |
 | **GTK Settings** | [`dot-config/xsettingsd/`](dot-config/xsettingsd), [`dot-config/nwg-look/`](dot-config/nwg-look) | XSETTINGS daemon & GTK consistency settings |
 | **Music** | [`dot-config/mpd/`](dot-config/mpd), [`dot-config/rmpc/`](dot-config/rmpc) | Music Player Daemon and terminal MPD client |

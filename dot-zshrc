@@ -106,5 +106,3 @@ source $ZSH/oh-my-zsh.sh
 export PATH="$HOME/.local/share/nvim/site:$PATH" # Parsers and queries
 
 eval "$($HOME/.local/bin/mise activate zsh)" # added by https://mise.run/zsh
-
-source $ZSH/oh-my-zsh.sh

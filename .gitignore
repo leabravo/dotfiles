@@ -1,0 +1,8 @@
+# Runtime MPD state files
+dot-config/mpd/db
+dot-config/mpd/pid
+dot-config/mpd/state
+dot-config/mpd/log
+
+# Backups
+*.bak

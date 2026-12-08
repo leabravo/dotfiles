@@ -58,9 +58,14 @@ vim.api.nvim_create_autocmd('LspAttach', {
   end,
 })
 
-vim.lsp.enable('lua_ls')
-vim.lsp.enable('zk_lsp')
-vim.lsp.enable('clangd')
-vim.lsp.enable('basedpyright')
-vim.lsp.enable('gopls')
-vim.lsp.enable('clojure-lsp')
+local servers = {
+  'lua_ls',
+  'zk_lsp',
+  'clangd',
+  'basedpyright',
+  'gopls',
+  'clojure-lsp',
+}
+for _, server in ipairs(servers) do
+  vim.lsp.enable(server)
+end

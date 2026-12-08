@@ -12,45 +12,108 @@
 -- require("myColors")
 
 
+---------------------
+---- CONFIG VARS ----
+---------------------
+
+local MONITORS = {
+    external           = "HDMI-A-1",
+    internal           = "eDP-1",
+    internal_scale     = "1.2",
+    primary_workspaces = 5,
+}
+
+local PROGRAMS = {
+    terminal       = "kitty",
+    file_manager   = "pcmanfm-qt",
+    menu           = "fuzzel",
+    screenshot_dir = "~/Pictures/Screenshots",
+}
+
+local THEME = {
+    pink            = "f5c2e7",
+    mauve           = "cba6f7",
+    surface0        = "313244",
+    shadow_color    = 0x8811111b,
+    gaps_in         = 3,
+    gaps_out        = 9,
+    border_size     = 2,
+    rounding        = 3,
+    rounding_power  = 4,
+    inactive_alpha  = 0.96,
+    cursor_theme    = "Adwaita",
+    cursor_size     = "24",
+}
+
 ------------------
 ---- MONITORS ----
 ------------------
 
 -- See https://wiki.hypr.land/Configuring/Basics/Monitors/
 hl.monitor({
+    output   = MONITORS.external,
+    mode     = "preferred",
+    position = "0x0",
+    scale    = "1",
+})
+
+local function isLidClosed()
+    local f = io.open("/proc/acpi/button/lid/LID0/state", "r")
+    if not f then return false end
+    local content = f:read("*a") or ""
+    f:close()
+    return content:match("closed") ~= nil
+end
+
+local function configureInternalMonitor(enabled)
+    if enabled then
+        hl.monitor({
+            output   = MONITORS.internal,
+            mode     = "preferred",
+            position = "auto-right",
+            scale    = MONITORS.internal_scale,
+            disabled = false,
+        })
+    else
+        hl.monitor({
+            output   = MONITORS.internal,
+            disabled = true,
+        })
+    end
+end
+
+configureInternalMonitor(not isLidClosed())
+
+-- Fallback for any other connected monitors
+hl.monitor({
     output   = "",
     mode     = "preferred",
     position = "auto",
-    scale    = "1.2",
+    scale    = "1",
 })
 
-
----------------------
----- MY PROGRAMS ----
----------------------
-
--- Set programs that you use
-local terminal    = "kitty"
-local fileManager = "pcmanfm-qt"
-local menu        = "fuzzel"
+-- Keep primary workspaces on the external monitor when connected
+for i = 1, MONITORS.primary_workspaces do
+    hl.workspace_rule({ workspace = tostring(i), monitor = MONITORS.external })
+end
 
 
 -------------------
 ---- AUTOSTART ----
 -------------------
 
--- See https://wiki.hypr.land/Configuring/Basics/Autostart/
+local autostart = {
+    "waybar",
+    "hyprpaper",
+    "mako",
+    "xsettingsd",
+    "hypridle",
+    "/usr/libexec/polkit-gnome-authentication-agent-1",
+    "wl-paste --watch cliphist store",
+}
 
--- Autostart necessary processes (like notifications daemons, status bars, etc.)
--- Or execute your favorite apps at launch like this:
---
--- hl.on("hyprland.start", function () 
---   hl.exec_cmd(terminal)
---   hl.exec_cmd("nm-applet")
---   hl.exec_cmd("waybar & hyprpaper & firefox")
--- end)
 hl.on("hyprland.start", function()
-  hl.exec_cmd("waybar & hyprpaper & mako & xsettingsd & /usr/libexec/polkit-gnome-authentication-agent-1 & wl-paste --watch cliphist store")
+    hl.exec_cmd(table.concat(autostart, " & "))
 end)
 
 
@@ -59,13 +122,20 @@ end)
 -------------------------------
 
 -- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Environment-variables/
+local envVars = {
+    XCURSOR_THEME        = THEME.cursor_theme,
+    HYPRCURSOR_THEME     = THEME.cursor_theme,
+    XCURSOR_SIZE         = THEME.cursor_size,
+    HYPRCURSOR_SIZE      = THEME.cursor_size,
+    QT_QPA_PLATFORM      = "wayland;xcb",
+    QT_QPA_PLATFORMTHEME = "qt6ct",
+    QT_STYLE_OVERRIDE    = "kvantum",
+    MPD_HOST             = "127.0.0.1",
+}
 
-hl.env("XCURSOR_THEME", "Adwaita")
-hl.env("HYPRCURSOR_THEME", "Adwaita")
-hl.env("XCURSOR_SIZE", "24")
-hl.env("HYPRCURSOR_SIZE", "24")
-hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
-hl.env("QT_STYLE_OVERRIDE", "kvantum")
+for k, v in pairs(envVars) do
+    hl.env(k, v)
+end
 
 -----------------------
 ----- PERMISSIONS -----
@@ -93,14 +163,17 @@ hl.env("QT_STYLE_OVERRIDE", "kvantum")
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
 hl.config({
     general = {
-        gaps_in  = 3,
-        gaps_out = 9,
+        gaps_in  = THEME.gaps_in,
+        gaps_out = THEME.gaps_out,
 
-        border_size = 2,
+        border_size = THEME.border_size,
 
         col = {
-            active_border   = { colors = {"rgba(f5c2e7ee)", "rgba(cba6f7ee)"}, angle = 45 },
-            inactive_border = "rgba(313244aa)",
+            active_border   = {
+                colors = { "rgba(" .. THEME.pink .. "ee)", "rgba(" .. THEME.mauve .. "ee)" },
+                angle  = 45,
+            },
+            inactive_border = "rgba(" .. THEME.surface0 .. "aa)",
         },
 
         -- Set to true to enable resizing windows by clicking and dragging on borders and gaps
@@ -109,22 +182,22 @@ hl.config({
         -- Please see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Tearing/ before you turn this on
         allow_tearing = false,
 
-        layout = "dwindle",
+        layout = "master",
     },
 
     decoration = {
-        rounding       = 3,
-        rounding_power = 4,
+        rounding       = THEME.rounding,
+        rounding_power = THEME.rounding_power,
 
         -- Change transparency of focused and unfocused windows
         active_opacity   = 1.0,
-        inactive_opacity = 0.96,
+        inactive_opacity = THEME.inactive_alpha,
 
         shadow = {
-            enabled      = true,
+            enabled      = false,
             range        = 8,
             render_power = 3,
-            color        = 0x8811111b,
+            color        = THEME.shadow_color,
         },
 
         blur = {
@@ -196,7 +269,10 @@ hl.config({
 -- See https://wiki.hypr.land/Configuring/Layouts/Master-Layout/ for more
 hl.config({
     master = {
-        new_status = "master",
+        new_status                    = "master",
+        orientation                   = "center",
+        slave_count_for_center_master = 0,
+        center_master_fallback        = "left",
     },
 })
 
@@ -225,7 +301,7 @@ hl.config({
 
 hl.config({
     input = {
-        kb_layout  = "latam",
+        kb_layout  = "latam,us",
         kb_variant = "",
         kb_model   = "",
         kb_options = "",
@@ -262,43 +338,165 @@ hl.device({
 local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 
 -- Example binds, see https://wiki.hypr.land/Configuring/Basics/Binds/ for more
-hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
+hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(PROGRAMS.terminal))
 local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
 closeWindowBind:set_enabled(true)
 
-hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch exit"))
-hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
+hl.bind(mainMod .. " + CTRL + SHIFT + M", hl.dsp.exec_cmd("if command -v uwsm >/dev/null 2>&1 && uwsm check is-active >/dev/null 2>&1; then uwsm stop; elif command -v hyprshutdown >/dev/null 2>&1; then hyprshutdown; else hyprctl dispatch exit; fi"))
+hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(PROGRAMS.file_manager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("cliphist list | fuzzel --dmenu | cliphist decode | wl-copy"))
-hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
+hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("cliphist list | " .. PROGRAMS.menu .. " --dmenu | cliphist decode | wl-copy"))
+hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(PROGRAMS.menu))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
-hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
 
--- Screenshots (grim + slurp + wl-copy + auto-save to ~/Pictures/Screenshots)
-hl.bind("Print", hl.dsp.exec_cmd('sh -c \'mkdir -p ~/Pictures/Screenshots && grim - | tee ~/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png | wl-copy\''))
-hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd('sh -c \'mkdir -p ~/Pictures/Screenshots && grim -g "$(slurp)" - | tee ~/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png | wl-copy\''))
-hl.bind(mainMod .. " + SHIFT + Print", hl.dsp.exec_cmd('sh -c \'mkdir -p ~/Pictures/Screenshots && grim -g "$(slurp)" ~/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png\''))
--- Ergonomic screenshot binds (Super + Shift + S for area, Super + Alt + S for full screen)
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd('sh -c \'mkdir -p ~/Pictures/Screenshots && grim -g "$(slurp)" - | tee ~/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png | wl-copy\''))
-hl.bind(mainMod .. " + ALT + S",   hl.dsp.exec_cmd('sh -c \'mkdir -p ~/Pictures/Screenshots && grim - | tee ~/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png | wl-copy\''))
+-- Screenshots (grim + slurp + wl-copy + auto-save)
+local function screenshotCmd(regionFlag)
+    local capture = regionFlag and 'grim -g "$(slurp)" -' or "grim -"
+    return string.format(
+        "sh -c 'mkdir -p %s && %s | tee %s/$(date +%%Y-%%m-%%d_%%H-%%M-%%S).png | wl-copy'",
+        PROGRAMS.screenshot_dir, capture, PROGRAMS.screenshot_dir
+    )
+end
+
+hl.bind("Print",                   hl.dsp.exec_cmd(screenshotCmd(false)))
+hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd(screenshotCmd(true)))
 
 -- Move focus with mainMod + arrow keys
-hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
-hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
-hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }))
-hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }))
+for _, dir in ipairs({ "left", "right", "up", "down" }) do
+    hl.bind(mainMod .. " + " .. dir, hl.dsp.focus({ direction = dir }))
+end
+
+-- Cycle layouts (next: Super + Shift + L, previous: Super + Shift + H)
+local layouts = {
+    { label = "master (center)", layout = "master", orientation = "center" },
+    { label = "master (left)",   layout = "master", orientation = "left" },
+    { label = "dwindle",         layout = "dwindle" },
+    { label = "scrolling",       layout = "scrolling" },
+}
+local layoutIndex = 1
+
+local function cycleLayout(step)
+    local prevLayout = layouts[layoutIndex].layout
+    layoutIndex = ((layoutIndex - 1 + step) % #layouts) + 1
+    local entry = layouts[layoutIndex]
+    if entry.orientation then
+        hl.config({ master = { orientation = entry.orientation } })
+    end
+    hl.config({ general = { layout = entry.layout } })
+    if entry.orientation and prevLayout == "master" then
+        hl.dispatch(hl.dsp.layout("orientation" .. entry.orientation))
+    end
+    hl.dispatch(hl.dsp.exec_cmd('hyprctl notify -1 1500 "rgb(' .. THEME.pink .. ')" "Layout: ' .. entry.label .. '"'))
+end
+
+hl.bind(mainMod .. " + SHIFT + L", function() cycleLayout(1) end)
+hl.bind(mainMod .. " + SHIFT + H", function() cycleLayout(-1) end)
+
+-- Layout-aware Super + M (swap with master / togglesplit / center column)
+local layoutPrimaryActions = {
+    master    = "swapwithmaster",
+    dwindle   = "togglesplit",
+    scrolling = "center",
+}
+hl.bind(mainMod .. " + M", function()
+    local action = layoutPrimaryActions[layouts[layoutIndex].layout]
+    if action then
+        hl.dispatch(hl.dsp.layout(action))
+    end
+end)
+
+-- Master-aware vim-style focus/move bindings (J/K and Shift + J/K)
+local function bindMasterOr(key, masterAction, fallbackDsp)
+    hl.bind(key, function()
+        if layouts[layoutIndex].layout == "master" then
+            hl.dispatch(hl.dsp.layout(masterAction))
+        else
+            hl.dispatch(fallbackDsp)
+        end
+    end)
+end
+
+bindMasterOr(mainMod .. " + J",         "cyclenext", hl.dsp.focus({ direction = "down" }))
+bindMasterOr(mainMod .. " + K",         "cycleprev", hl.dsp.focus({ direction = "up" }))
+bindMasterOr(mainMod .. " + SHIFT + J", "swapnext",  hl.dsp.window.move({ direction = "down" }))
+bindMasterOr(mainMod .. " + SHIFT + K", "swapprev",  hl.dsp.window.move({ direction = "up" }))
+
+-- Scrolling layout controls (vim motions: Super + Alt + H/L to scroll, J/K to resize column)
+local scrollingBinds = {
+    H = "move -col",
+    L = "move +col",
+    J = "colresize -0.2",
+    K = "colresize +0.2",
+}
+for key, action in pairs(scrollingBinds) do
+    hl.bind(mainMod .. " + ALT + " .. key, hl.dsp.layout(action))
+end
 
 -- Switch workspaces with mainMod + [0-9]
--- Move active window to a workspace with mainMod + SHIFT + [0-9]
+-- Move active window to a workspace silently (Sway-style: stay on current workspace) with mainMod + SHIFT + [0-9]
 for i = 1, 10 do
     local key = i % 10 -- 10 maps to key 0
-    hl.bind(mainMod .. " + " .. key,             hl.dsp.focus({ workspace = i}))
-    hl.bind(mainMod .. " + SHIFT + " .. key,     hl.dsp.window.move({ workspace = i }))
+    hl.bind(mainMod .. " + " .. key, hl.dsp.focus({ workspace = i }))
+    hl.bind(mainMod .. " + SHIFT + " .. key, function()
+        local prevWs = hl.get_active_workspace()
+        hl.dispatch(hl.dsp.window.move({ workspace = i }))
+        if prevWs and prevWs.id ~= i then
+            hl.dispatch(hl.dsp.focus({ workspace = prevWs.id }))
+        end
+    end)
 end
 
 -- Special workspace (scratchpad)
 hl.bind(mainMod .. " + U",         hl.dsp.workspace.toggle_special("magic"))
 hl.bind(mainMod .. " + SHIFT + U", hl.dsp.window.move({ workspace = "special:magic" }))
+
+-- Minimize focused window (Super + D), minimize/restore all on workspace (Super + Shift + D), peek minimized (Super + Ctrl + D)
+-- Uses per-workspace special workspaces (special:min_<id>) so restored windows always return to their own workspace.
+local function minWorkspaceName(wsId)
+    return "min_" .. wsId
+end
+
+local function hideMinimizedOverlay(mon, wsId)
+    local specialName = "special:" .. minWorkspaceName(wsId)
+    if mon and mon.active_special_workspace and mon.active_special_workspace.name == specialName then
+        hl.dispatch(hl.dsp.workspace.toggle_special(minWorkspaceName(wsId)))
+    end
+end
+
+local function moveWindowsToWorkspace(windows, targetWorkspace)
+    for _, w in ipairs(windows) do
+        hl.dispatch(hl.dsp.window.move({
+            workspace = targetWorkspace,
+            window    = "address:" .. w.address,
+        }))
+    end
+end
+
+hl.bind(mainMod .. " + D", function()
+    local ws = hl.get_active_workspace()
+    if not ws then return end
+    hl.dispatch(hl.dsp.window.move({ workspace = "special:" .. minWorkspaceName(ws.id) }))
+    hideMinimizedOverlay(ws.monitor, ws.id)
+end)
+
+hl.bind(mainMod .. " + CTRL + D", function()
+    local ws = hl.get_active_workspace()
+    if not ws then return end
+    hl.dispatch(hl.dsp.workspace.toggle_special(minWorkspaceName(ws.id)))
+end)
+
+hl.bind(mainMod .. " + SHIFT + D", function()
+    local ws = hl.get_active_workspace()
+    if not ws then return end
+    local specialName = "special:" .. minWorkspaceName(ws.id)
+    local windows = ws:get_windows()
+    if #windows > 0 then
+        moveWindowsToWorkspace(windows, specialName)
+        hideMinimizedOverlay(ws.monitor, ws.id)
+    else
+        moveWindowsToWorkspace(hl.get_workspace_windows(specialName), ws.id)
+    end
+end)
 
 -- Scroll through existing workspaces with mainMod + scroll
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
@@ -308,19 +506,29 @@ hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(),   { mouse = true })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
--- Laptop multimedia keys for volume and LCD brightness
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true })
-hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true, repeating = true })
-hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),   { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessUp",  hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"),                  { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"),                  { locked = true, repeating = true })
+-- Switch keyboard layout between Latin America (latam) and US (us)
+hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd("hyprctl switchxkblayout all next"))
 
--- Requires playerctl with mpc fallback
-hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next || mpc next"),              { locked = true })
-hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause || mpc toggle"),     { locked = true })
-hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause || mpc toggle"),     { locked = true })
-hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous || mpc prev"),         { locked = true })
+-- Laptop lid switch (clamshell mode: disable internal display when lid closes so external monitor is main)
+hl.bind("switch:on:Lid Switch",  function() configureInternalMonitor(false) end, { locked = true })
+hl.bind("switch:off:Lid Switch", function() configureInternalMonitor(true)  end, { locked = true })
+
+-- Laptop multimedia keys & playerctl (with mpc fallback)
+local mediaBinds = {
+    { "XF86AudioRaiseVolume",  "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+", true },
+    { "XF86AudioLowerVolume",  "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-",      true },
+    { "XF86AudioMute",         "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",     true },
+    { "XF86AudioMicMute",      "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",   true },
+    { "XF86MonBrightnessUp",   "brightnessctl -e4 -n2 set 5%+",                  true },
+    { "XF86MonBrightnessDown", "brightnessctl -e4 -n2 set 5%-",                  true },
+    { "XF86AudioNext",         "playerctl next || mpc next",                     false },
+    { "XF86AudioPause",        "playerctl play-pause || mpc toggle",             false },
+    { "XF86AudioPlay",         "playerctl play-pause || mpc toggle",             false },
+    { "XF86AudioPrev",         "playerctl previous || mpc prev",                 false },
+}
+for _, b in ipairs(mediaBinds) do
+    hl.bind(b[1], hl.dsp.exec_cmd(b[2]), { locked = true, repeating = b[3] })
+end
 
 
 --------------------------------
@@ -364,6 +572,13 @@ hl.window_rule({
 --     no_anim = true,
 -- })
 -- overlayLayerRule:set_enabled(false)
+
+hl.layer_rule({
+    name         = "waybar-blur",
+    match        = { namespace = "^waybar$" },
+    blur         = true,
+    ignore_alpha = 0.2,
+})
 
 -- Hyprland-run windowrule
 hl.window_rule({

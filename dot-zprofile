@@ -1,1 +1,1 @@
-source ~/.zshrc
+# Login shell configuration (Zsh automatically sources ~/.zshrc for interactive login shells)

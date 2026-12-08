@@ -1,13 +1,18 @@
-require('config.render_markdown')
-require('config.nvim_web_devicons')
-require('config.zk_nvim')
-require('config.catppuccin')
-require('config.nvim_tree')
-require('config.nvim_treesitter')
-require('config.lualine')
-require('config.telescope')
-require('config.pins')
-require('config.conjure')
+local plugin_configs = {
+  'render_markdown',
+  'nvim_web_devicons',
+  'zk_nvim',
+  'catppuccin',
+  'nvim_tree',
+  'nvim_treesitter',
+  'lualine',
+  'telescope',
+  'pins',
+  'conjure',
+}
+for _, mod in ipairs(plugin_configs) do
+  require('config.' .. mod)
+end
 
 vim.o.winborder = 'rounded'
 vim.opt.cmdheight = 0
